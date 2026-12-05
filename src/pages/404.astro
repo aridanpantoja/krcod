@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import Marca from "../components/Marca.astro";
+const pagina = { slug: "404", tipo: "link" as const, titulo: "Página não encontrada | KRCOD", descricao: "Essa página não existe.", h1: "", intro: "", faq: [] };
+---
+<Base pagina={pagina} idioma="pt" semIndice>
+  <main class="nao-achou">
+    <Marca tamanho={56} />
+    <h1>Essa página não existe.</h1>
+    <p>Talvez o link tenha mudado. <a href="/">Criar um QR Code</a> · <a href="/en/">Make a QR code</a></p>
+  </main>
+</Base>

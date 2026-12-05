@@ -1,0 +1,166 @@
+---
+import Base from "../layouts/Base.astro";
+import Marca from "./Marca.astro";
+import Gerador from "./Gerador.tsx";
+import { PAGINAS, equivalente, type Idioma, type Pagina } from "../data/paginas.ts";
+import { SECOES } from "../data/secoes.ts";
+import { pt } from "../i18n/pt.ts";
+import { en } from "../i18n/en.ts";
+import { desenhar, ESTILO_INICIAL } from "../lib/desenho.ts";
+import { montarPlaca, MEDIDAS, type Formato } from "../lib/placa.ts";
+import type { Tipo } from "../lib/conteudo.ts";
+
+interface Props { pagina: Pagina; idioma: Idioma }
+const { pagina, idioma } = Astro.props;
+const t = idioma === "pt" ? pt : en;
+const sx = SECOES[idioma];
+const raiz = idioma === "pt" ? "/" : "/en/";
+const site = "https://krcod.com";
+const urlDoTipo = (tipo: Tipo) => {
+  const p = PAGINAS[idioma].find((x) => x.slug && x.tipo === tipo);
+  return raiz + (p ? p.slug + "/" : "#ferramenta");
+};
+
+// Mini placas de verdade, geradas pelo próprio KRCOD. O QR de cada uma abre a página daquele tipo.
+const CORES = {
+  etiqueta: { fundo: "#FFD43B", texto: "#1E2328" },
+  branco: { fundo: "#FFFFFF", texto: "#1E2328" },
+  tinta: { fundo: "#1E2328", texto: "#FFFFFF" },
+};
+function mini(tipo: Tipo, formato: Formato, cor: keyof typeof CORES) {
+  const qr = desenhar(site + urlDoTipo(tipo), ESTILO_INICIAL);
+  return montarPlaca(formato, qr, { titulo: t.padroes[tipo].titulo, nome: sx.tipos.exemplo[tipo], instrucao: "", detalhes: [], marca: false }, CORES[cor]);
+}
+const cartoes: { tipo: Tipo; classe: string; formato: Formato; cor: keyof typeof CORES }[] = [
+  { tipo: "pix", classe: "grande amarelo", formato: "a5", cor: "branco" },
+  { tipo: "wifi", classe: "largo escuro", formato: "mesa", cor: "etiqueta" },
+  { tipo: "whatsapp", classe: "", formato: "adesivo", cor: "etiqueta" },
+  { tipo: "avaliacao", classe: "", formato: "adesivo", cor: "tinta" },
+  { tipo: "instagram", classe: "", formato: "adesivo", cor: "branco" },
+  { tipo: "link", classe: "", formato: "adesivo", cor: "etiqueta" },
+  { tipo: "contato", classe: "", formato: "adesivo", cor: "branco" },
+  { tipo: "texto", classe: "", formato: "adesivo", cor: "tinta" },
+];
+const escalaFormatos = 1.25; // px por mm, igual para todos: as placas aparecem na proporção real
+---
+<Base pagina={pagina} idioma={idioma}>
+  <a class="pular" href="#ferramenta">{idioma === "pt" ? "Pular para a ferramenta" : "Skip to the tool"}</a>
+  <header class="topo">
+    <a class="logo" href={raiz} aria-label="KRCOD">
+      <Marca />
+      <span>KRCOD</span>
+    </a>
+    <nav class="menu" aria-label={idioma === "pt" ? "Principal" : "Main"}>
+      <a href="#tipos">{sx.nav.tipos}</a>
+      <a href="#formatos">{sx.nav.formatos}</a>
+      <a href="#perguntas">{sx.nav.perguntas}</a>
+    </nav>
+    <div class="topo-acoes">
+      <a class="idioma" href={equivalente(idioma, pagina.slug)} hreflang={idioma === "pt" ? "en" : "pt-BR"} lang={idioma === "pt" ? "en" : "pt-BR"}>{t.menu.idioma}</a>
+      <a class="botao pilula" href="#ferramenta">{sx.nav.criar}</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="abertura" aria-labelledby="titulo-pagina">
+      <h1 id="titulo-pagina">{pagina.h1}</h1>
+      <p class="intro">{pagina.intro}</p>
+      <p class="selo">{t.privacidade}</p>
+    </section>
+
+    <div class="moldura" id="ferramenta">
+      <Gerador client:load t={t} tipoInicial={pagina.tipo} />
+    </div>
+
+    <section class="secao tipos-secao" id="tipos" aria-labelledby="titulo-tipos">
+      <div class="cabeca">
+        <h2 id="titulo-tipos">{sx.tipos.titulo}</h2>
+        <p>{sx.tipos.sub}</p>
+      </div>
+      <ul class="bento">
+        {cartoes.map((c) => (
+          <li class={"cartao " + c.classe}>
+            <a href={urlDoTipo(c.tipo)} aria-current={c.tipo === pagina.tipo && pagina.slug ? "page" : undefined}>
+              <span class="cartao-texto">
+                <strong>{sx.tipos.cards[c.tipo][0]}</strong>
+                <span>{sx.tipos.cards[c.tipo][1]}</span>
+              </span>
+              <span class={"mini formato-" + c.formato} set:html={mini(c.tipo, c.formato, c.cor)} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="secao formatos-secao" id="formatos" aria-labelledby="titulo-formatos">
+      <div class="cabeca">
+        <h2 id="titulo-formatos">{sx.formatos.titulo}</h2>
+        <p>{sx.formatos.sub}</p>
+      </div>
+      <div class="vitrine-formatos">
+        {sx.formatos.itens.map(([f, nome, desc], i) => {
+          const [w, h] = MEDIDAS[f];
+          const tipo: Tipo = (["avaliacao", "pix", "link", "wifi"] as Tipo[])[i];
+          return (
+            <figure class="peca" style={`--w:${(w * escalaFormatos).toFixed(1)}px;--h:${(h * escalaFormatos).toFixed(1)}px`}>
+              <span class="peca-placa" set:html={mini(tipo, f, i % 2 ? "etiqueta" : "branco")} aria-hidden="true" />
+              <figcaption><strong>{nome}</strong><span>{desc}</span></figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="secao faq" id="perguntas" aria-labelledby="titulo-faq">
+      <h2 id="titulo-faq">{sx.faq}</h2>
+      <div class="perguntas">
+        {pagina.faq.map(([q, a]) => (
+          <details>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="nave-faixa" aria-labelledby="titulo-nave">
+      <div>
+        <h2 id="titulo-nave">{sx.nave.titulo}</h2>
+        <p>{sx.nave.texto}</p>
+      </div>
+      <a class="botao amarelo" href={t.nave.whatsapp} target="_blank" rel="noopener" data-evento="nave_clique">{t.nave.botao}</a>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-marca">
+      <a class="logo" href={raiz} aria-label="KRCOD"><Marca /><span>KRCOD</span></a>
+      <p>{sx.rodape.produto}</p>
+    </div>
+    <nav aria-label={sx.rodape.tiposCol}>
+      <h2>{sx.rodape.tiposCol}</h2>
+      <ul>
+        {PAGINAS[idioma].filter((p) => p.slug).map((p) => <li><a href={raiz + p.slug + "/"}>{t.tipos[p.tipo]}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label={sx.rodape.naveCol}>
+      <h2>{sx.rodape.naveCol}</h2>
+      <ul>
+        {sx.rodape.naveLinks.map(([n, u]) => <li><a href={u}>{n}</a></li>)}
+        <li><a href={t.nave.whatsapp} target="_blank" rel="noopener" data-evento="nave_clique">WhatsApp</a></li>
+      </ul>
+    </nav>
+    <nav aria-label={sx.rodape.idiomaCol}>
+      <h2>{sx.rodape.idiomaCol}</h2>
+      <ul>
+        <li><a href={idioma === "pt" ? "/" : equivalente("en", pagina.slug)} lang="pt-BR" aria-current={idioma === "pt" ? "true" : undefined}>Português</a></li>
+        <li><a href={idioma === "en" ? "/en/" : equivalente("pt", pagina.slug)} lang="en" aria-current={idioma === "en" ? "true" : undefined}>English</a></li>
+      </ul>
+    </nav>
+    <p class="creditos">
+      {t.rodape.por} <a href="https://github.com/aridanpantoja">Aridan Pantoja</a> {idioma === "pt" ? "e pela" : "and"} <a href="https://navelabz.com.br/?utm_source=krcod&utm_medium=referral">Nave Labz</a>.
+      <a href="https://github.com/aridanpantoja/krcod">{t.rodape.codigo}</a>.
+      {idioma === "pt" ? "QR Code é marca registrada da Denso Wave." : "QR Code is a registered trademark of Denso Wave."}
+    </p>
+  </footer>
+</Base>

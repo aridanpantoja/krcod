@@ -1,62 +1,28 @@
 {
-  "name": "petmylink",
-  "version": "0.1.0",
+  "name": "krcod",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test tests/unit/*.test.mjs && playwright test"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.2.1",
-    "@next/third-parties": "^15.1.4",
-    "@radix-ui/react-dialog": "^1.1.14",
-    "@radix-ui/react-label": "^2.1.1",
-    "@radix-ui/react-popover": "^1.1.4",
-    "@radix-ui/react-select": "^2.1.4",
-    "@radix-ui/react-separator": "^1.1.7",
-    "@radix-ui/react-slot": "^1.1.1",
-    "@radix-ui/react-toggle": "^1.1.1",
-    "@radix-ui/react-toggle-group": "^1.1.1",
-    "@serwist/next": "^9.0.11",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "cmdk": "1.1.1",
-    "file-saver": "^2.0.5",
-    "html-to-image": "^1.11.11",
-    "lucide-react": "^0.541.0",
-    "next": "15.1.3",
-    "next-themes": "^0.4.6",
-    "petmylink": "link:",
-    "qrcode.react": "^4.2.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-dropzone": "^14.3.5",
-    "react-hook-form": "^7.62.0",
-    "react-to-print": "^3.0.4",
-    "tailwind-merge": "^3.3.1",
-    "tailwindcss-animate": "^1.0.7",
-    "zod": "^4.0.17"
+    "@astrojs/preact": "^6.1.6",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "astro": "^7.4.14",
+    "preact": "^11.2.0",
+    "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.1.2",
-    "@eslint/eslintrc": "^3",
-    "@types/file-saver": "^2.0.7",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "husky": "^9.1.7",
-    "lint-staged": "^16.1.5",
-    "postcss": "^8",
-    "serwist": "^9.0.11",
-    "tailwindcss": "^3.4.1",
-    "typescript": "^5",
-    "ultracite": "5.2.4"
-  },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx,json,jsonc,css,scss,md,mdx}": [
-      "npx ultracite format"
-    ]
+    "@playwright/test": "^1.65.2",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.0.2",
+    "zxing-wasm": "^3.1.8"
   }
 }

@@ -1,0 +1,9 @@
+---
+import PaginaGerador from "../components/PaginaGerador.astro";
+import { PAGINAS } from "../data/paginas.ts";
+export function getStaticPaths() {
+  return PAGINAS.pt.filter((p) => p.slug).map((p) => ({ params: { slug: p.slug }, props: { pagina: p } }));
+}
+const { pagina } = Astro.props;
+---
+<PaginaGerador pagina={pagina} idioma="pt" />
