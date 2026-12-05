@@ -40,6 +40,17 @@ const INICIAL: Salvo = {
   corPersonalizada: "#2E7D5B",
 };
 
+const OBRIGATORIOS: Record<Tipo, string[]> = {
+  pix: ["chave", "nome", "cidade"],
+  whatsapp: ["telefone"],
+  wifi: ["rede", "senha"],
+  avaliacao: ["link"],
+  instagram: ["usuario"],
+  link: ["url"],
+  contato: ["nome"],
+  texto: ["texto"],
+};
+
 function textoSobre(fundo: string): string {
   const h = fundo.replace("#", "");
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -116,6 +127,14 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
     } catch {
       /* armazenamento indisponível ou corrompido: começa do zero */
     }
+    // Quem digitou antes do JavaScript carregar (celular com rede lenta) não perde o que escreveu.
+    const jaDigitado: Record<string, string> = {};
+    document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(".formulario input, .formulario textarea").forEach((el) => {
+      const m = el.id.match(/^c-([a-z]+)-([a-zA-Z]+)$/);
+      if (m && m[1] === tipoInicial && el.type !== "checkbox" && el.value.trim()) jaDigitado[m[2]] = el.value;
+    });
+    if (Object.keys(jaDigitado).length)
+      setS((a) => ({ ...a, campos: { ...a.campos, [tipoInicial]: { ...a.campos[tipoInicial], ...jaDigitado } } }));
     setCarregado(true);
     document.fonts?.ready.then(() => setFontesProntas((n) => n + 1));
   }, []);
@@ -175,6 +194,23 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
     }
   }, [tipo, s.campos, s.detalhes, resultado, t]);
 
+  // O que ainda falta: obrigatórios vazios primeiro, depois o primeiro campo preenchido que está errado.
+  const c0 = campos as unknown as Record<string, string | boolean>;
+  const rotuloDe = (campo: string) =>
+    String(tipo === "contato" && campo === "nome" ? t.campos.contatoNome : (t.campos as unknown as Record<string, string>)[campo] ?? campo).replace(/ \(.*\)$/, "");
+  const faltando = OBRIGATORIOS[tipo].filter((k) => {
+    if (tipo === "wifi" && k === "senha" && c0.seguranca === "nopass") return false;
+    if (tipo === "contato" && k === "nome" && String(c0.empresa ?? "").trim()) return false;
+    return !String(c0[k] ?? "").trim();
+  });
+  const situacao: { estado: "pronto" | "falta" | "erro"; texto: string } = valido
+    ? { estado: "pronto", texto: t.situacao.pronto }
+    : faltando.length
+      ? { estado: "falta", texto: t.situacao.falta + faltando.map(rotuloDe).join(", ") }
+      : !resultado.ok && !tocados[tipo + resultado.campo]
+        ? { estado: "falta", texto: t.situacao.completar + rotuloDe(resultado.campo) }
+        : { estado: "erro", texto: !resultado.ok ? ((t.erros as Record<string, string>)[resultado.erro] ?? t.vazio) : "" };
+
   const nomeSugerido = tipo === "pix" ? s.campos.pix.nome.trim() : tipo === "contato" ? s.campos.contato.empresa.trim() : "";
   const textos = {
     titulo: s.titulos[tipo] ?? t.padroes[tipo].titulo,
@@ -199,7 +235,9 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
   const mudaEstilo = <K extends keyof Estilo>(k: K, v: Estilo[K]) => setS((a) => ({ ...a, estilo: { ...a.estilo, [k]: v } }));
 
   const erroDe = (campo: string) => {
-    if (resultado.ok || resultado.campo !== campo || !tocados[tipo + campo]) return undefined;
+    if (resultado.ok || resultado.campo !== campo) return undefined;
+    const vazio = !String((campos as unknown as Record<string, string>)[campo] ?? "").trim();
+    if (!tocados[tipo + campo] || vazio) return undefined;
     return (t.erros as Record<string, string>)[resultado.erro] ?? (t.erros as Record<string, string>)[campo];
   };
   const tocar = (campo: string) => () => setTocados((a) => ({ ...a, [tipo + campo]: true }));
@@ -221,7 +259,7 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
     };
     return (
       <Campo id={id} rotulo={rotulo} dica={opts.dica} erro={erro}>
-        {opts.area ? <textarea {...comum} rows={3} /> : <input {...comum} type={opts.tipoInput ?? "text"} inputMode={opts.modo as JSX.HTMLAttributes["inputMode"]} spellcheck={false} />}
+        {opts.area ? <textarea {...comum} rows={3} /> : <input {...comum} type={(opts.tipoInput ?? "text") as "text"} inputMode={opts.modo as "text" | undefined} spellcheck={false} />}
       </Campo>
     );
   }
@@ -404,6 +442,25 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
   const [wmm, hmm] = MEDIDAS[s.formato];
   const a = t.aparencia;
   const balcaoRef = useRef<HTMLDivElement>(null);
+  const listaTiposRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const lista = listaTiposRef.current;
+    const marcado = lista?.querySelector<HTMLElement>(".tipo:has(input:checked)");
+    if (lista && marcado && lista.scrollWidth > lista.clientWidth) lista.scrollLeft = marcado.offsetLeft - lista.offsetLeft - 16;
+  }, []);
+  const verPlaca = () => {
+    balcaoRef.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    balcaoRef.current?.focus({ preventScroll: true });
+  };
+  // No celular, as partes de ajuste fino começam fechadas: primeiro o essencial.
+  const [abertoAparencia, setAbertoAparencia] = useState(true);
+  const [abertoTextos, setAbertoTextos] = useState(true);
+  useEffect(() => {
+    if (matchMedia("(max-width: 1000px)").matches) {
+      setAbertoAparencia(false);
+      setAbertoTextos(false);
+    }
+  }, []);
   const [balcaoVisivel, setBalcaoVisivel] = useState(true);
   useEffect(() => {
     if (!balcaoRef.current || !("IntersectionObserver" in window)) return;
@@ -421,7 +478,7 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
             <span class="num" aria-hidden="true">1</span>
             {t.passoConteudo}
           </legend>
-          <div class="lista-tipos">
+          <div class="lista-tipos" ref={listaTiposRef}>
             {TIPOS.map((k) => (
               <label class={"tipo" + (k === tipo ? " ativo" : "")} key={k}>
                 <input
@@ -446,10 +503,13 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
       </div>
 
       <section class="bloco aparencia" aria-labelledby="titulo-aparencia">
-        <h2 class="rotulo-passo" id="titulo-aparencia">
+        <details class="aparencia-dobra" open={abertoAparencia} onToggle={(e) => setAbertoAparencia((e.currentTarget as HTMLDetailsElement).open)}>
+        <summary class="rotulo-passo" id="titulo-aparencia">
           <span class="num" aria-hidden="true">2</span>
-          {t.passoAparencia}
-        </h2>
+          <span class="passo-nome">{t.passoAparencia}</span>
+          <span class="passo-resumo">{t.aparenciaResumo}</span>
+        </summary>
+        <div class="aparencia-corpo">
 
         <div class="grupo" role="radiogroup" aria-label={a.pontos}>
           <span class="rotulo">{a.pontos}</span>
@@ -533,21 +593,19 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
             </label>
           )}
         </div>
+        </div>
+        </details>
       </section>
       </div>
 
-      {!balcaoVisivel && (
-        <button
-          type="button"
-          class="previa-flutuante"
-          aria-label={t.verPrevia}
-          onClick={() => {
-            balcaoRef.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-            balcaoRef.current?.focus({ preventScroll: true });
-          }}
-          dangerouslySetInnerHTML={{ __html: placa }}
-        />
-      )}
+      <div class="barra-qr" data-estado={situacao.estado} hidden={balcaoVisivel}>
+        <span class="barra-qr-codigo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: desenho.svg }} />
+        <p class="barra-qr-texto" aria-live="polite">{situacao.texto}</p>
+        <button type="button" class="barra-qr-botao" onClick={verPlaca}>
+          {valido ? t.situacao.baixar : t.situacao.ver}
+        </button>
+      </div>
+
       <section class="saida" aria-labelledby="titulo-saida">
         <h2 class="rotulo-passo" id="titulo-saida">
           <span class="num" aria-hidden="true">3</span>
@@ -572,8 +630,10 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
           />
         </div>
 
+        <p class="situacao" data-estado={situacao.estado}>{situacao.texto}</p>
+
         {s.formato !== "qr" && (
-          <details class="textos-placa" open>
+          <details class="textos-placa" open={abertoTextos} onToggle={(e) => setAbertoTextos((e.currentTarget as HTMLDetailsElement).open)}>
             <summary>{t.placa.titulo}, {t.placa.nome.toLowerCase()}, {t.placa.cor.toLowerCase()}</summary>
             <div class="linha">
               <Campo id="placa-titulo" rotulo={t.placa.titulo}>
@@ -637,7 +697,6 @@ export default function Gerador({ t, tipoInicial }: { t: Dicionario; tipoInicial
             </button>
           )}
         </div>
-        {!valido && <p class="dica">{t.vazio}</p>}
         <p class="confirmacao" role="status" aria-live="polite">
           {aviso}
         </p>

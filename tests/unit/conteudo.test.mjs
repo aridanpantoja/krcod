@@ -49,6 +49,10 @@ test("WhatsApp, Wi-Fi, Instagram, avaliação, link, contato e texto", () => {
   const c = (t, v) => gerarConteudo(t, { ...CAMPOS_INICIAIS[t], ...v });
   assert.deepEqual(c("whatsapp", { telefone: "91 99238-0153", mensagem: "Olá! Quero pedir" }), { ok: true, conteudo: "https://wa.me/5591992380153?text=Ol%C3%A1!%20Quero%20pedir" });
   assert.equal(c("whatsapp", { telefone: "123" }).ok, false);
+  for (const tel of ["91992380153", "(91) 99238-0153", "+55 91 99238-0153", "55 91 99238-0153", "091 99238-0153", "0xx91 99238-0153", "(091) 3721-1234".replace("3721-1234", "99238-0153")])
+    assert.equal(c("whatsapp", { telefone: tel, mensagem: "" }).conteudo, "https://wa.me/5591992380153", tel);
+  assert.equal(c("whatsapp", { telefone: "99238-0153", mensagem: "" }).ok, false, "sem DDD");
+  assert.equal(c("whatsapp", { telefone: "123456789012", mensagem: "" }).ok, false, "12 dígitos sem 55");
   assert.deepEqual(c("wifi", { rede: "Loja;1", senha: "senha:forte" }), { ok: true, conteudo: String.raw`WIFI:T:WPA;S:Loja\;1;P:senha\:forte;;`});
   assert.equal(c("wifi", { rede: "Loja", senha: "curta" }).ok, false);
   assert.deepEqual(c("wifi", { rede: "Aberta", seguranca: "nopass" }), { ok: true, conteudo: "WIFI:T:nopass;S:Aberta;;" });
