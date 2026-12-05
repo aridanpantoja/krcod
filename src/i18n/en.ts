@@ -70,6 +70,14 @@ export const en: Dicionario = {
     nome_contato: "Type a name or a company.",
     texto: "Type the text.",
   },
+  situacao: {
+    falta: "Still missing: ",
+    completar: "Keep typing: ",
+    pronto: "Done. The QR works: check the sign and download it.",
+    ver: "See sign",
+    baixar: "Download",
+  },
+  aparenciaResumo: "Dots, colors and logo",
   verPrevia: "See the sign preview",
   vazio: "Fill in the fields above and the QR shows up on the sign.",
   aparencia: {

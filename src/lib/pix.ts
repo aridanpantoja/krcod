@@ -72,7 +72,8 @@ export function normalizarChave(tipo: TipoChave, chave: string): { ok: true; cha
       return cnpjValido(d) ? { ok: true, chave: d } : { ok: false, erro: "cnpj" };
     }
     case "telefone": {
-      let d = so(c);
+      // aceita "091…", "0xx91…" (prefixo de operadora) e "+55…"
+      let d = so(c).replace(/^0+/, "");
       if (d.startsWith("55") && (d.length === 12 || d.length === 13)) d = d.slice(2);
       return d.length === 10 || d.length === 11 ? { ok: true, chave: "+55" + d } : { ok: false, erro: "telefone" };
     }

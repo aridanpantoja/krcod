@@ -58,10 +58,16 @@ for (const [nome, url, campos, esperado] of casos) {
   });
 }
 
+async function abrirAparencia(page: Page) {
+  const dobra = page.locator(".aparencia-dobra");
+  if (!(await dobra.evaluate((d) => (d as HTMLDetailsElement).open))) await dobra.locator("summary").click();
+}
+
 test("Todos os estilos de pontos e cantos continuam legíveis", async ({ page }) => {
   await page.goto("/qr-code-cardapio/");
   await page.fill("#c-link-url", "https://krcod.com/teste-de-estilo");
   await soQr(page);
+  await abrirAparencia(page);
   for (const pontos of ["Fluido", "Quadrado", "Arredondado", "Bolinha"]) {
     await page.locator(`[aria-label="Pontos"]`).getByRole("radio", { name: pontos, exact: true }).click();
     for (const olhos of ["Arredondado", "Quadrado", "Redondo"]) {
@@ -75,6 +81,7 @@ test("Com logo no centro o QR continua legível", async ({ page }) => {
   await page.goto("/qr-code-cardapio/");
   await page.fill("#c-link-url", "https://krcod.com/com-logo");
   await soQr(page);
+  await abrirAparencia(page);
   await page.locator('input[type="file"]').setInputFiles({ name: "logo.svg", mimeType: "image/svg+xml", buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" rx="2" fill="#1F3FD1"/></svg>') });
   await expect(page.locator(".previa image")).toHaveCount(1);
   expect(await lerPrevia(page)).toBe("https://krcod.com/com-logo");
@@ -134,4 +141,39 @@ test("Páginas sem rolagem horizontal no celular", async ({ page }) => {
     const largura = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(largura, url).toBeLessThanOrEqual(0);
   }
+});
+
+test("Diz o que falta enquanto a pessoa preenche", async ({ page }) => {
+  await page.goto("/qr-code-pix/");
+  const situacao = page.locator(".situacao");
+  await expect(situacao).toHaveText("Falta preencher: Chave Pix, Nome de quem recebe, Cidade");
+  await page.fill("#c-pix-chave", "(91) 99238-0153");
+  await page.fill("#c-pix-nome", "Acai da Praca");
+  await expect(situacao).toHaveText("Falta preencher: Cidade");
+  await page.fill("#c-pix-cidade", "Castanhal");
+  await expect(situacao).toHaveAttribute("data-estado", "pronto");
+});
+
+test("Celular: a barra mostra o QR ao vivo sem cobrir o campo do WhatsApp", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "só no celular");
+  await page.goto("/qr-code-whatsapp/");
+  const campo = page.locator("#c-whatsapp-telefone");
+  await campo.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(300);
+  const barra = page.locator(".barra-qr");
+  await expect(barra).toBeVisible();
+  await expect(barra).toContainText("Falta preencher: Número do WhatsApp com DDD");
+  // o campo inteiro continua tocável: nada fica por cima dele
+  const caixa = (await campo.boundingBox())!;
+  for (const x of [caixa.x + 10, caixa.x + caixa.width - 10]) {
+    const alvo = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, [x, caixa.y + caixa.height / 2]);
+    expect(alvo).toBe("c-whatsapp-telefone");
+  }
+  await campo.tap();
+  await campo.pressSequentially("091 99238-0153");
+  await expect(barra).toHaveAttribute("data-estado", "pronto");
+  expect(await lerPng(await page.locator(".barra-qr-codigo").screenshot())).toBe("https://wa.me/5591992380153");
+  await barra.getByRole("button", { name: "Baixar" }).click();
+  await expect(barra).toBeHidden();
+  await expect(page.locator(".balcao")).toBeInViewport();
 });

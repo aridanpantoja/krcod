@@ -68,6 +68,14 @@ export const pt = {
     nome_contato: "Escreva um nome ou a empresa.",
     texto: "Escreva o texto.",
   },
+  situacao: {
+    falta: "Falta preencher: ",
+    completar: "Falta completar: ",
+    pronto: "Pronto. O QR já funciona: confira na placa e baixe.",
+    ver: "Ver placa",
+    baixar: "Baixar",
+  },
+  aparenciaResumo: "Pontos, cores e logo",
   verPrevia: "Ver a prévia da placa",
   vazio: "Preencha os campos acima e o QR aparece na placa.",
   aparencia: {

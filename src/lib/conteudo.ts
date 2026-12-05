@@ -37,7 +37,10 @@ export function telefoneInternacional(t: string): string | null {
   let d = digitos(bruto);
   if (!d) return null;
   if (bruto.startsWith("+")) return d.length >= 8 && d.length <= 15 ? d : null;
+  // "091 99238-0153" e "0xx91 99238-0153": o zero de discagem não entra no link
+  d = d.replace(/^0+/, "");
   if (d.length === 10 || d.length === 11) d = "55" + d;
+  else if (!(d.startsWith("55") && (d.length === 12 || d.length === 13))) return null;
   return d.length >= 12 && d.length <= 15 ? d : null;
 }
 

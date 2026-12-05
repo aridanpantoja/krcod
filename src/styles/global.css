@@ -422,7 +422,7 @@ textarea:focus-visible {
   gap: 1.4rem;
 }
 
-.aparencia > .rotulo-passo {
+.aparencia .rotulo-passo {
   padding-top: 1.75rem;
   border-top: 1.5px solid var(--linha);
 }
@@ -622,9 +622,84 @@ input[type="color"] {
   padding: 0 1.75rem 1.75rem;
 }
 
-/* No celular, a placa acompanha quem digita: miniatura no canto, que leva até a prévia. */
-.previa-flutuante {
+/* O que falta para o QR funcionar, sempre à vista */
+.situacao {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-weight: 700;
+  font-size: 0.97rem;
+}
+
+.situacao::before {
+  content: "";
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.32rem;
+  border-radius: 50%;
+  border: 2px solid var(--suave);
+}
+
+.situacao[data-estado="pronto"]::before {
+  background: #0e7a4f;
+  border-color: #0e7a4f;
+}
+
+.situacao[data-estado="erro"] {
+  color: var(--erro);
+}
+
+.situacao[data-estado="erro"]::before {
+  border-color: var(--erro);
+}
+
+/* No celular, uma barra fixa mostra o QR e o que falta enquanto a pessoa preenche */
+.barra-qr {
   display: none;
+}
+
+/* Aparência recolhível (fechada no celular) */
+.aparencia-dobra > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  min-height: 2.75rem;
+}
+
+.aparencia-dobra > summary::-webkit-details-marker {
+  display: none;
+}
+
+.aparencia-dobra > summary::after {
+  content: "+";
+  margin-left: auto;
+  font: 400 1.6rem/1 var(--f-titulo);
+}
+
+.aparencia-dobra[open] > summary::after {
+  content: "–";
+}
+
+.passo-resumo {
+  flex-basis: 100%;
+  padding-left: 2.15rem;
+  font: 400 0.95rem/1.3 var(--f-texto);
+  color: var(--suave);
+  order: 3;
+}
+
+.aparencia-dobra[open] .passo-resumo {
+  display: none;
+}
+
+.aparencia-corpo {
+  display: grid;
+  gap: 1.4rem;
+  padding-top: 1.4rem;
 }
 
 .saida {
@@ -1281,29 +1356,68 @@ input[type="color"] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "coluna" "saida";
   }
-  .previa-flutuante {
-    display: block;
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+  .barra-qr {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
     position: fixed;
-    right: 0.75rem;
-    bottom: 0.75rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
     z-index: 20;
-    width: 5.5rem;
-    padding: 0.4rem;
-    border: 0;
-    border-radius: 12px;
-    background: var(--balcao);
-    box-shadow: 0 0 0 1.5px var(--tinta), 0 12px 24px -10px rgb(30 35 40 / 0.55);
-    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 18px;
+    background: var(--tinta);
+    color: var(--papel);
+    box-shadow: 0 14px 30px -12px rgb(30 35 40 / 0.6);
   }
-  .gerador:has(.coluna :is(input, select, textarea):focus) .previa-flutuante {
-    opacity: 0;
-    pointer-events: none;
+  .barra-qr[hidden] {
+    display: none;
   }
-  .previa-flutuante :is(svg) {
+  .barra-qr-codigo {
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 3px;
+    border-radius: 9px;
+    background: #fff;
+  }
+  .barra-qr[data-estado="pronto"] .barra-qr-codigo {
+    box-shadow: 0 0 0 3px var(--etiqueta);
+  }
+  .barra-qr-codigo :is(svg) {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: 7.5rem;
+    height: 100%;
+  }
+  .barra-qr-texto {
+    font-size: 0.9rem;
+    line-height: 1.3;
+    font-weight: 700;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .barra-qr[data-estado="erro"] .barra-qr-texto {
+    color: #ffb4a8;
+  }
+  .barra-qr-botao {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--etiqueta);
+    color: var(--tinta);
+    font: 700 0.92rem/1 var(--f-texto);
+    cursor: pointer;
+  }
+  .barra-qr-botao:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
   }
   .saida {
     position: static;
@@ -1339,6 +1453,29 @@ input[type="color"] {
   }
   main {
     padding: 0 0.75rem;
+  }
+  .lista-tipos {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    gap: 0.4rem;
+    margin-inline: -1rem;
+    padding: 0.15rem 1rem 0.5rem;
+    scrollbar-width: none;
+  }
+  .lista-tipos::-webkit-scrollbar {
+    display: none;
+  }
+  .tipo {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+  .abertura h1 {
+    font-size: clamp(2.1rem, 9.5vw, 2.6rem);
   }
   .abertura {
     padding: 2.5rem 0.5rem 2rem;
