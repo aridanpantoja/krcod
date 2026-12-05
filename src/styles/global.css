@@ -200,23 +200,6 @@ main {
   color: var(--tinta);
 }
 
-.selo {
-  font-size: 0.95rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.selo::before {
-  content: "";
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 2px;
-  background: var(--etiqueta);
-  box-shadow: 0 0 0 1.5px var(--tinta);
-}
-
 /* A moldura: onde os modelos mostram o print do produto, aqui está o produto funcionando. */
 .moldura {
   background: var(--balcao);
@@ -1579,14 +1562,6 @@ input[type="color"] {
   }
   .rodape ul a {
     padding: 0.6rem 0;
-  }
-  .selo {
-    align-items: flex-start;
-    text-align: left;
-  }
-  .selo::before {
-    flex: none;
-    margin-top: 0.3rem;
   }
   .previa {
     height: 19rem;

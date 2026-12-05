@@ -142,7 +142,6 @@ export const en: Dicionario = {
     baixado: "File downloaded",
   },
   testar: "Before printing, point your phone camera at the screen and check that it opens what you expect.",
-  privacidade: "No sign-up. What you type never leaves your browser.",
   nave: {
     titulo: "Where does your QR lead?",
     texto: "A loose link makes people give up. Nave Labz builds the website, digital menu or WhatsApp catalog your QR can open.",
