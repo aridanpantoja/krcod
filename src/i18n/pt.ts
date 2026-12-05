@@ -140,7 +140,6 @@ export const pt = {
     baixado: "Arquivo baixado",
   },
   testar: "Antes de imprimir, aponte a câmera do seu celular para a tela e confira se abre o que você espera.",
-  privacidade: "Sem cadastro. O que você digita não sai do seu navegador.",
   nave: {
     titulo: "Seu QR leva para onde?",
     texto: "Se o cliente cai num link solto, ele desiste. A Nave Labz faz o site, o cardápio digital ou o catálogo com pedido pelo WhatsApp que esse QR pode abrir.",
