@@ -1,0 +1,39 @@
+---
+// PostHog sem custo na abertura: a biblioteca só baixa na primeira interação ou no ocioso depois do load,
+// e passa pelo proxy /ingest do próprio domínio (vercel.json). Nunca mandamos o conteúdo do QR: só o tipo e o formato.
+// A chave do projeto é pública por natureza (o PostHog a descreve como "safe to use in public apps").
+const chave = "phc_xVCbm3ELYje8QxLax3RWcXj3AMdvizjeZz4ooLKHDT4P";
+const host = import.meta.env.PUBLIC_POSTHOG_HOST || "/ingest";
+---
+<script is:inline define:vars={{ chave, host }}>
+(function () {
+  var fila = [], pronto = false, pedido = false;
+  window.krcod = function (evento, props) { pronto ? window.posthog.capture(evento, props) : fila.push([evento, props]); carregar(); };
+  function carregar() {
+    if (pedido) return; pedido = true;
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    window.posthog.init(chave, {
+      api_host: host, ui_host: "https://us.posthog.com",
+      person_profiles: "identified_only", persistence: "localStorage",
+      disable_session_recording: true, capture_pageleave: true,
+      // o formulário tem chave Pix, senha de Wi-Fi e telefone: nada de campo de texto vai no autocapture
+      mask_all_text: false, mask_all_element_attributes: false,
+      autocapture: { dom_event_allowlist: ["click"], element_allowlist: ["a", "button"] },
+    });
+    window.posthog.register({ produto: "krcod" });
+    pronto = true;
+    fila.forEach(function (f) { window.posthog.capture(f[0], f[1]); }); fila = [];
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+    var h = a.getAttribute("href");
+    if (a.dataset.evento) window.krcod(a.dataset.evento, { href: h.slice(0, 80) });
+    else if (h.indexOf("navelabz.com.br") > -1) window.krcod("nave_clique", { onde: "rodape" });
+  }, { capture: true, passive: true });
+  ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (t) { addEventListener(t, carregar, { once: true, passive: true }); });
+  addEventListener("load", function () {
+    var ocioso = window.requestIdleCallback || function (f) { setTimeout(f, 1); };
+    setTimeout(function () { ocioso(carregar, { timeout: 2000 }); }, 3500);
+  });
+})();
+</script>

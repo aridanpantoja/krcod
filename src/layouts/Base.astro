@@ -1,0 +1,89 @@
+---
+import "../styles/global.css";
+import Medicao from "../components/Medicao.astro";
+import type { Pagina, Idioma } from "../data/paginas.ts";
+import { equivalente } from "../data/paginas.ts";
+import bricolage from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url";
+import atkinson from "@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url";
+
+interface Props { pagina: Pagina; idioma: Idioma; semIndice?: boolean }
+const { pagina, idioma, semIndice = false } = Astro.props;
+const site = "https://krcod.com";
+const caminho = (idioma === "en" ? "/en/" : "/") + (pagina.slug ? pagina.slug + "/" : "");
+const url = site + caminho;
+const outro = site + equivalente(idioma, pagina.slug);
+const [urlPt, urlEn] = idioma === "pt" ? [url, outro] : [outro, url];
+const imagem = site + (idioma === "en" ? "/og-en.png" : "/og.png");
+
+const jsonld = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": url + "#app",
+      name: "KRCOD",
+      url,
+      description: pagina.descricao,
+      inLanguage: idioma === "pt" ? "pt-BR" : "en",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Any (web browser)",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" },
+      featureList: idioma === "pt"
+        ? ["QR Code Pix (BR Code)", "QR Code do WhatsApp", "QR Code do Wi-Fi", "QR Code para avaliação no Google", "QR Code do Instagram", "QR Code para cardápio", "QR Code de contato (vCard)", "Placas A5, A4, display e adesivo para imprimir", "Exportação em PNG, SVG e PDF"]
+        : ["WhatsApp QR code", "Wi-Fi QR code", "Google review QR code", "Instagram QR code", "Menu QR code", "vCard QR code", "Pix QR code (Brazil)", "Print-ready signs", "PNG, SVG and PDF export"],
+      creator: { "@id": "https://navelabz.com.br/#organizacao" },
+      publisher: { "@id": "https://navelabz.com.br/#organizacao" },
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://navelabz.com.br/#organizacao",
+      name: "Nave Labz",
+      url: "https://navelabz.com.br/",
+      address: { "@type": "PostalAddress", addressLocality: "Castanhal", addressRegion: "PA", addressCountry: "BR" },
+      founder: { "@type": "Person", name: "Aridan Pantoja", url: "https://github.com/aridanpantoja" },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": url + "#faq",
+      mainEntity: pagina.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    },
+  ],
+};
+---
+<!doctype html>
+<html lang={idioma === "pt" ? "pt-BR" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pagina.titulo}</title>
+    <meta name="description" content={pagina.descricao} />
+    <link rel="canonical" href={url} />
+    {!semIndice && <link rel="alternate" hreflang="pt-BR" href={urlPt} />}
+    {!semIndice && <link rel="alternate" hreflang="en" href={urlEn} />}
+    {!semIndice && <link rel="alternate" hreflang="x-default" href={urlPt} />}
+    {semIndice && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#FAFAF7" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={bricolage} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={atkinson} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KRCOD" />
+    <meta property="og:title" content={pagina.titulo} />
+    <meta property="og:description" content={pagina.descricao} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={imagem} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={idioma === "pt" ? "pt_BR" : "en_US"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />
+  </head>
+  <body>
+    <slot />
+    {!semIndice && <Medicao />}
+  </body>
+</html>
