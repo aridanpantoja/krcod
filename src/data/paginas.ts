@@ -45,7 +45,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "QR Code Pix grátis, com ou sem valor | KRCOD",
       descricao: "Gere o QR Code Pix da sua chave (celular, CPF, CNPJ, e-mail ou aleatória), com ou sem valor, e imprima a placa \"Pague com Pix\" para o caixa. Também gera o Pix copia e cola.",
       h1: "QR Code Pix para o caixa, com ou sem valor.",
-      intro: "Digite a chave, o nome e a cidade. O código segue o padrão do Banco Central e funciona em qualquer app de banco. Imprima a placa \"Pague com Pix\" ou copie o Pix copia e cola.",
+      intro: "Use um QR Code Pix estático no caixa. Deixe o valor em branco para o cliente digitar o total ou fixe o valor para cobrar sempre a mesma quantia. Baixe em PNG ou SVG, imprima a placa ou salve-a em PDF. O gerador também fornece o Pix Copia e Cola.",
       faq: [
         ["O QR Code Pix estático vale para sempre?", "Sim. Ele funciona enquanto a chave estiver cadastrada no seu banco. Se você trocar de chave, gere um código novo."],
         ["Com valor ou sem valor?", "Sem valor, quem paga digita o total: é o melhor para a placa do caixa. Com valor, o código sempre cobra aquele valor, o que serve para um produto, uma taxa fixa ou uma mesa."],
@@ -60,7 +60,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "QR Code do WhatsApp com mensagem pronta | KRCOD",
       descricao: "Crie um QR Code que abre a conversa no WhatsApp do seu negócio com a mensagem já escrita. Funciona com WhatsApp comum e Business. Grátis.",
       h1: "QR Code que abre o seu WhatsApp com a mensagem pronta.",
-      intro: "O cliente aponta a câmera e a conversa abre com o seu número e o texto que você escolheu. Bom para pedidos, agendamentos e orçamentos.",
+      intro: "Use o QR do WhatsApp para receber pedidos, agendamentos ou orçamentos. Informe o número e, se quiser, escreva uma mensagem inicial que o cliente pode editar antes de enviar.",
       faq: [
         ["Precisa ter WhatsApp Business?", "Não. Funciona com qualquer número de WhatsApp, comum ou Business."],
         ["O cliente pode mudar a mensagem?", "Pode. Ela chega escrita na caixa de texto e a pessoa edita antes de enviar."],
@@ -74,7 +74,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "QR Code do Wi-Fi para clientes | KRCOD",
       descricao: "Crie o QR Code do Wi-Fi da sua loja, restaurante ou consultório: o cliente aponta a câmera e entra na rede sem digitar a senha. Placa pronta para imprimir.",
       h1: "QR Code do Wi-Fi: o cliente entra sem digitar a senha.",
-      intro: "Digite o nome da rede e a senha. O celular do cliente lê o código e conecta sozinho, no iPhone e no Android.",
+      intro: "Coloque o QR do Wi-Fi na recepção ou na mesa para facilitar a conexão à rede de visitantes. Informe o nome e a senha da rede. Se a senha mudar, gere um código novo.",
       faq: [
         ["Funciona no iPhone e no Android?", "Sim. A câmera do iPhone lê QR de Wi-Fi desde o iOS 11, e a do Android desde a versão 10. Em celulares mais antigos, use um app leitor de QR."],
         ["Se eu mudar a senha do Wi-Fi?", "O código guarda a senha, então gere e imprima um novo. Os aparelhos que já entraram precisam da senha nova."],
@@ -88,7 +88,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "QR Code para avaliação no Google | KRCOD",
       descricao: "Crie o QR Code que abre direto a tela de avaliar o seu negócio no Google. Placa \"Avalie a gente no Google\" pronta para o balcão ou a mesa.",
       h1: "QR Code que leva o cliente direto para avaliar você no Google.",
-      intro: "Cole o link de avaliação do seu Perfil da Empresa. O cliente aponta a câmera e cai na tela das estrelas, sem precisar procurar o seu negócio.",
+      intro: "Faça uma placa para o balcão com o link de avaliação do seu Perfil da Empresa no Google. Ao ler o QR, o cliente abre a tela de avaliação do seu negócio.",
       faq: [
         ["Onde acho o link de avaliação?", "No Google, abra o seu Perfil da Empresa, toque em \"Pedir avaliações\" (ou \"Receber mais avaliações\") e copie o link. Ele começa com g.page/r/."],
         ["Posso dar brinde ou desconto em troca de avaliação?", "Não. A política do Google proíbe oferecer benefício em troca de avaliação, e as avaliações podem ser removidas. Peça com educação, no momento em que o cliente está satisfeito."],
@@ -102,7 +102,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "QR Code do Instagram | KRCOD",
       descricao: "Crie um QR Code que abre o perfil do seu negócio no Instagram, com a sua cor e o seu logo. Placa \"Siga a gente\" pronta para imprimir.",
       h1: "QR Code que abre o Instagram do seu negócio.",
-      intro: "Digite o @ do perfil. Quem tem o app instalado cai direto no seu perfil, pronto para seguir.",
+      intro: "Informe o @ do seu negócio e imprima uma placa para a vitrine ou o balcão. O QR abre o perfil público do Instagram para o cliente seguir.",
       faq: [
         ["Abre no aplicativo?", "Sim. Se o Instagram estiver instalado, o celular abre o perfil no app; se não, abre no navegador."],
         ["Posso usar o QR do próprio Instagram?", "Pode, mas ele tem o visual do Instagram e não sai em placa. Aqui você escolhe a cor e o logo, e imprime pronto."],
@@ -115,7 +115,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "QR Code para cardápio digital | KRCOD",
       descricao: "Crie o QR Code do cardápio do seu restaurante, lanchonete ou açaiteria e imprima o display de mesa pronto. Funciona com qualquer link: site, PDF ou catálogo.",
       h1: "QR Code para o cardápio, pronto para o display de mesa.",
-      intro: "Cole o link do cardápio, escolha a cor e imprima o display 10×15 ou a placa A5. O cliente aponta a câmera e vê o cardápio no celular.",
+      intro: "Cole o link público do cardápio, seja uma página ou um PDF, e imprima o display 10×15 ou a placa A5. Se atualizar o cardápio no mesmo endereço, o QR impresso continua funcionando.",
       faq: [
         ["Se eu mudar o cardápio, preciso de outro QR?", "Não, se o endereço continuar o mesmo. Atualize a página ou o arquivo no mesmo link e o QR impresso continua valendo."],
         ["Ainda não tenho cardápio digital. E agora?", "Um PDF no Google Drive com link público já funciona. Para um cardápio com fotos e pedido pelo WhatsApp, a Nave Labz, que faz o KRCOD, monta um para você."],
@@ -128,7 +128,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "QR Code de contato (cartão de visita digital) | KRCOD",
       descricao: "Crie um QR Code que salva o seu contato no celular do cliente: nome, telefone, e-mail, site e endereço. Bom para cartão de visita e balcão.",
       h1: "QR Code que salva o seu contato no celular do cliente.",
-      intro: "Preencha nome, telefone, e-mail e site. O cliente aponta a câmera e toca em salvar: o contato entra na agenda sem erro de digitação.",
+      intro: "Coloque o QR vCard no cartão de visita para o cliente salvar seu nome, telefone, e-mail e site na agenda. Baixe em SVG para incluir na arte que vai para a gráfica.",
       faq: [
         ["Funciona em qualquer celular?", "Sim. O formato é o vCard, lido pela câmera do iPhone e do Android."],
         ["Dá para pôr no cartão de visita?", "Dá. Baixe o SVG e mande para a gráfica junto com a arte do cartão. Deixe pelo menos 2 cm de lado para o código."],
@@ -155,7 +155,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "WhatsApp QR code with a pre-filled message | KRCOD",
       descricao: "Make a QR code that opens a WhatsApp chat with your business, message already typed. Works with regular WhatsApp and WhatsApp Business. Free.",
       h1: "A QR code that opens your WhatsApp with the message ready.",
-      intro: "Customers point their camera and the chat opens with your number and the text you chose. Great for orders, bookings and quotes.",
+      intro: "Use a WhatsApp QR code for orders, bookings, or quotes. Enter your number and optionally add a message customers can edit before sending.",
       faq: [
         ["Do I need WhatsApp Business?", "No. It works with any WhatsApp number, regular or Business."],
         ["Can customers change the message?", "Yes. It arrives typed in the text box and they can edit it before sending."],
@@ -168,7 +168,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "Wi-Fi QR code for your guests | KRCOD",
       descricao: "Make a Wi-Fi QR code for your shop, café or office: guests scan and join without typing the password. Print-ready sign included.",
       h1: "Wi-Fi QR code: guests join without typing the password.",
-      intro: "Type the network name and password. Phones read the code and connect on their own, on iPhone and Android.",
+      intro: "Put a Wi-Fi QR code on a table or at reception so guests can join your network without typing the password. Make a new code if the password changes.",
       faq: [
         ["Does it work on iPhone and Android?", "Yes. The iPhone camera reads Wi-Fi codes since iOS 11, and Android since version 10. Older phones need a QR reader app."],
         ["What if I change the password?", "The code stores the password, so make and print a new one."],
@@ -181,7 +181,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "Google review QR code | KRCOD",
       descricao: "Make a QR code that opens the Google review screen for your business. Includes a print-ready \"Review us on Google\" sign.",
       h1: "A QR code that takes customers straight to your Google review.",
-      intro: "Paste the review link from your Google Business Profile. Customers scan and land on the stars, without searching for your business.",
+      intro: "Make a counter sign with the review link from your Google Business Profile. Customers can scan the QR code to open the review screen for your business.",
       faq: [
         ["Where do I find the review link?", "Open your Google Business Profile, tap \"Ask for reviews\" and copy the link. It starts with g.page/r/."],
         ["Can I offer a discount for reviews?", "No. Google's policy forbids incentives for reviews, and such reviews can be removed. Ask kindly, right when the customer is happy."],
@@ -194,7 +194,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "Instagram QR code | KRCOD",
       descricao: "Make a QR code that opens your business Instagram profile, with your color and logo. Print-ready \"Follow us\" sign included.",
       h1: "A QR code that opens your business Instagram.",
-      intro: "Type the profile handle. People with the app installed land right on your profile, ready to follow.",
+      intro: "Enter your business handle and print a sign for your shop window or counter. The QR code opens your public Instagram profile so customers can follow it.",
       faq: [
         ["Does it open in the app?", "Yes. If Instagram is installed, the phone opens the profile in the app; otherwise it opens in the browser."],
         ...comunsEn,
@@ -206,7 +206,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "Menu QR code for restaurants | KRCOD",
       descricao: "Make a QR code for your restaurant or café menu and print a ready table tent. Works with any link: website, PDF or catalog.",
       h1: "A menu QR code, ready for the table tent.",
-      intro: "Paste your menu link, pick a color and print the 4×6 table tent or an A5 sign. Guests scan and see the menu on their phone.",
+      intro: "Paste a public menu link, such as a web page or PDF, and print a table tent or A5 sign. You can update the menu at the same address and keep using the printed QR code.",
       faq: [
         ["If I change the menu, do I need a new QR?", "No, as long as the address stays the same. Update the page or file at the same link and the printed QR keeps working."],
         ...comunsEn,
@@ -218,7 +218,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "Contact QR code (vCard) | KRCOD",
       descricao: "Make a QR code that saves your contact to the customer's phone: name, phone, email, website and address.",
       h1: "A QR code that saves your contact to any phone.",
-      intro: "Fill in your name, phone, email and website. People scan, tap save, and your contact is in their address book with no typos.",
+      intro: "Put a vCard QR code on your business card so customers can save your name, phone, email, and website. Download an SVG to add to your print design.",
       faq: [
         ["Does it work on every phone?", "Yes. It uses the vCard format, read by the iPhone and Android cameras."],
         ...comunsEn,
@@ -230,7 +230,7 @@ export const PAGINAS: Record<Idioma, Pagina[]> = {
       titulo: "Pix QR code generator (Brazil) | KRCOD",
       descricao: "Make a static Pix QR code for Brazil's instant payment system, with or without an amount, following the Central Bank standard.",
       h1: "Pix QR code for Brazil's instant payments.",
-      intro: "Type the Pix key, receiver name and city. The code follows the Banco Central do Brasil standard and works in every Brazilian banking app.",
+      intro: "Use a static Pix QR code to accept payments in Brazil. Leave the amount blank so the customer enters the total, or set it for a fixed price. Download a PNG or SVG, print the sign or save it as a PDF. You can also copy the Pix payment code.",
       faq: [
         ["What is Pix?", "Brazil's instant payment system, run by the Central Bank. Payers scan the code in their banking app and the money arrives in seconds."],
         ["Does KRCOD handle the payment?", "No. The code only holds your key and details; the payment goes straight to your bank account."],

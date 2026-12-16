@@ -13,7 +13,6 @@ export default defineConfig({
       filter: (p) => !p.includes("/404"),
       i18n: { defaultLocale: "pt", locales: { pt: "pt-BR", en: "en" } },
       changefreq: "monthly",
-      lastmod: new Date(),
       serialize: (i) => ({ ...i, priority: i.url === "https://krcod.com/" ? 1 : 0.8 }),
     }),
   ],
