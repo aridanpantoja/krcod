@@ -36,14 +36,6 @@ const jsonld = {
       publisher: { "@id": "https://navelabz.com.br/#organizacao" },
     },
     {
-      "@type": "Organization",
-      "@id": "https://navelabz.com.br/#organizacao",
-      name: "Nave Labz",
-      url: "https://navelabz.com.br/",
-      address: { "@type": "PostalAddress", addressLocality: "Castanhal", addressRegion: "PA", addressCountry: "BR" },
-      founder: { "@type": "Person", name: "Aridan Pantoja", url: "https://github.com/aridanpantoja" },
-    },
-    {
       "@type": "FAQPage",
       "@id": url + "#faq",
       mainEntity: pagina.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
